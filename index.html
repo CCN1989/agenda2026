@@ -268,7 +268,7 @@
   <div class="topo-esquerda">
     <div class="logo-slot" id="logoSlot"><span>A</span></div>
     <div class="topo-titulo">
-      <h1>Agenda</h1>
+      <h1 id="tituloAgenda">Agenda</h1>
       <p id="subtitulo">CTG Chama Nativa &middot; Esteio</p>
     </div>
   </div>
@@ -318,16 +318,20 @@
    ========================================================================= */
 
   const SHEET_CSV_URLS = [
-    "https://docs.google.com/spreadsheets/d/e/2PACX-1vQI8OIvskrOizeTXCxtFECVnzRM356tu9YhhjkJN3igevp8KD5oIXnbT5EoZHxsn71LfgDORhgxL68V/pub?output=csv",
-    "https://docs.google.com/spreadsheets/d/e/2PACX-1vQHljbHuR4jnF3MkrEbrgc9HeH7_fm7TYHAMyEEyZ_AkkSwNFrETsrJMJF3Ea9zhwDgWeTZQt4-mo_i/pub?output=csv"
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vS3_lsBLNS4_JM6f162T7AVPS_gnqT9O7HrqD2g6hPFMYMjwxzI3g2l1n8natLhIJWFk9KoHw98kyzx/pub?gid=0&single=true&output=csv",
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vRxmvmbw-atyKcORVdN9oONRK3nfS2hR7DGcr2Wzz0Hmswyxaer_eRBQXfm6ZL0-UiF8NdwCRHgPE6R/pub?gid=0&single=true&output=csv"
   ];
   const LOGO_URL = "https://raw.githubusercontent.com/CCN1989/Imagens/refs/heads/main/Logo%20PNG.png";
   const INTERVALO_ATUALIZACAO_MIN = 5;
 
   // Período de meses exibido nas abas (0=Janeiro ... 11=Dezembro).
-  // Padrão: Julho a Dezembro. Para voltar a mostrar o ano todo, use 0 e 11.
-  const MES_INICIAL = 6;  // Julho
+  // Ano todo. Para mostrar só o segundo semestre, use 6 e 11.
+  const MES_INICIAL = 0;  // Janeiro
   const MES_FINAL = 11;   // Dezembro
+
+  // Ano exibido na agenda. Começa em 2027 e, a partir de 2028,
+  // acompanha automaticamente o ano atual.
+  const ANO_AGENDA = Math.max(2027, new Date().getFullYear());
 
 /* ========================================================================= */
 
@@ -335,10 +339,12 @@
   const DIAS_SEMANA = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
 
   let eventosPorMes = {}; // { 0: [...], 1: [...] , ... }
-  let mesAtivo = new Date().getMonth();
+  let mesAtivo = new Date().getFullYear() === ANO_AGENDA ? new Date().getMonth() : MES_INICIAL;
   if(mesAtivo < MES_INICIAL || mesAtivo > MES_FINAL){
     mesAtivo = MES_INICIAL;
   }
+
+  document.getElementById('tituloAgenda').textContent = 'Agenda ' + ANO_AGENDA;
 
   if (LOGO_URL) {
     document.getElementById('logoSlot').innerHTML = `<img src="${LOGO_URL}" alt="logo">`;
@@ -439,7 +445,7 @@
     linhas.forEach(linha => {
       const dataStr = linha['Data'] || linha['data'] || '';
       const data = parseDataBR(dataStr);
-      if(!data) return;
+      if(!data || data.getFullYear() !== ANO_AGENDA) return;
       const mes = data.getMonth();
       if(!eventosPorMes[mes]) eventosPorMes[mes] = [];
       eventosPorMes[mes].push({
